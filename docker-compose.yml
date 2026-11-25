@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: ckan, POSTGRES_PASSWORD: ckan, POSTGRES_DB: ckan}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7
+  solr:
+    image: ckan/ckan-solr:2.11-solr9
+    volumes: [solrdata:/var/solr]
+  ckan:
+    build: .
+    ports: ["8080:5000"]
+    depends_on: [db, redis, solr]
+    environment:
+      CKAN_SQLALCHEMY_URL: postgresql://ckan:ckan@db/ckan
+      CKAN_SOLR_URL: http://solr:8983/solr/ckan
+      CKAN_REDIS_URL: redis://redis:6379/1
+      CKAN_SITE_URL: https://${RAILWAY_PUBLIC_DOMAIN}
+      CKAN___SQLALCHEMY__URL: postgresql://ckan:ckan@db/ckan
+      CKAN___SOLR_URL: http://solr:8983/solr/ckan
+      CKAN___CKAN__REDIS__URL: redis://redis:6379/1
+      CKAN___CKAN__SITE_URL: https://${RAILWAY_PUBLIC_DOMAIN}
+      CKAN_DATASTORE_WRITE_URL: postgresql://ckan:ckan@db/datastore
+      CKAN_DATASTORE_READ_URL: postgresql://datastore_ro:datastore_ro@db/datastore
+      CKAN_SYSADMIN_NAME: admin
+      CKAN_SYSADMIN_PASSWORD: ${CKAN_SYSADMIN_PASSWORD:-change-me-locally}
+      CKAN_SYSADMIN_EMAIL: admin@example.com
+      CKAN___BEAKER__SESSION__SECRET: localsecret
+      CKAN___API_TOKEN__JWT__ENCODE__SECRET: string:localsecret
+      CKAN___API_TOKEN__JWT__DECODE__SECRET: string:localsecret
+volumes: {pgdata: {}, solrdata: {}}
