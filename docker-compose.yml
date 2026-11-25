@@ -11,6 +11,7 @@ services:
   ckan:
     build: .
     ports: ["8080:5000"]
+    volumes: [/tmp/ckanstore:/var/lib/ckan]
     depends_on: [db, redis, solr]
     environment:
       CKAN_SQLALCHEMY_URL: postgresql://ckan:ckan@db/ckan
