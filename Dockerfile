@@ -1,5 +1,5 @@
 FROM ckan/ckan-base:2.11
-ENV CKAN__PLUGINS="image_view text_view datastore datatables_view pdf_view envvars"
+ENV CKAN__PLUGINS="image_view text_view datastore datatables_view envvars"
 # Bake plugins into the ini: config-tool loads the app and would hit the default datastore plugin first.
 USER root
 RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view datastore datatables_view envvars/" /srv/app/ckan.ini
