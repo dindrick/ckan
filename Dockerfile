@@ -2,7 +2,7 @@ FROM ckan/ckan-base:2.11
 ENV CKAN__PLUGINS="image_view text_view datastore datatables_view envvars"
 # Bake plugins into the ini: config-tool loads the app and would hit the default datastore plugin first.
 USER root
-RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view datastore datatables_view envvars/" /srv/app/ckan.ini
+RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view datastore datatables_view recline_view recline_grid_view recline_graph_view recline_map_view webpage_view envvars/" /srv/app/ckan.ini
 COPY --chown=ckan:ckan-sys datastore_setup.py /srv/app/datastore_setup.py
 COPY --chown=ckan:ckan-sys --chmod=755 start_inner.sh /srv/app/start_inner.sh
 COPY --chmod=755 start.sh /srv/app/wait_and_start.sh
