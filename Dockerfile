@@ -1,8 +1,8 @@
 FROM ckan/ckan-base:2.11
-ENV CKAN__PLUGINS="image_view text_view datastore xloader datatables_view envvars"
+ENV CKAN__PLUGINS="image_view text_view datastore xloader tabledesigner datatables_view envvars"
 # Bake plugins into the ini: config-tool loads the app and would hit the default datastore plugin first.
 USER root
-RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view datastore xloader datatables_view envvars/" /srv/app/ckan.ini
+RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view datastore xloader tabledesigner datatables_view envvars/" /srv/app/ckan.ini
 RUN sed -i "s/^ckan.views.default_views = .*/ckan.views.default_views = datatables_view image_view/" /srv/app/ckan.ini
 RUN pip install --no-cache-dir ckanext-xloader==2.8.0 \
  && ln -s /usr/local/lib/python3.10/site-packages/ckanext/xloader /srv/app/src/ckan/ckanext/xloader
