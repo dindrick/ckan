@@ -1,5 +1,6 @@
 FROM ckan/ckan-base:2.11
 ENV CKAN__PLUGINS="image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view envvars"
+ENV CKAN___CKANEXT__SPATIAL__COMMON_MAP__TYPE="USGS.USImagery"
 # Bake plugins into the ini: config-tool loads the app and would hit the default datastore plugin first.
 USER root
 RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view envvars/" /srv/app/ckan.ini
