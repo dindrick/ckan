@@ -9,4 +9,5 @@ for url in (os.environ["CKAN_SQLALCHEMY_URL"], os.environ["CKAN_SOLR_URL"]):
         except OSError: time.sleep(2)
 PY
 python /srv/app/datastore_setup.py || exit 1
+python /srv/app/solr_spatial_setup.py || exit 1
 exec /srv/app/start_ckan.sh
