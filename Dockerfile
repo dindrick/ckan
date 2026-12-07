@@ -22,6 +22,8 @@ RUN pip install --no-cache-dir ckanext-spatial==2.3.3 \
  && ln -s /usr/local/lib/python3.10/site-packages/ckanext/spatial /srv/app/src/ckan/ckanext/spatial
 RUN pip install --no-cache-dir --no-deps https://github.com/TIBHannover/ckanext-multiuploader/archive/bfcb9b6170d7e387c7b60933b8d1b3e14085eed3.tar.gz \
  && ln -s /usr/local/lib/python3.10/site-packages/ckanext/multiuploader /srv/app/src/ckan/ckanext/multiuploader
+# Upstream's MANIFEST.in omits *.yml, so the webassets bundle definition is not installed; fetch it from the pinned commit.
+RUN python -c "import urllib.request as u; u.urlretrieve('https://raw.githubusercontent.com/TIBHannover/ckanext-multiuploader/bfcb9b6170d7e387c7b60933b8d1b3e14085eed3/ckanext/multiuploader/public/statics/webassets.yml', '/usr/local/lib/python3.10/site-packages/ckanext/multiuploader/public/statics/webassets.yml')"
 COPY --chown=ckan:ckan-sys datastore_setup.py /srv/app/datastore_setup.py
 COPY --chown=ckan:ckan-sys solr_spatial_setup.py /srv/app/solr_spatial_setup.py
 COPY --chown=ckan:ckan-sys --chmod=755 start_inner.sh /srv/app/start_inner.sh
