@@ -6,6 +6,7 @@ update an existing schema. Use Solr's Schema API instead; skips fields that exis
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -23,7 +24,18 @@ def exists(name):
         raise
 
 
-missing = [n for n in FIELDS if not exists(n)]
+def find_missing():
+    # Solr answers 503 (or refuses connections) while the core is still loading.
+    for attempt in range(30):
+        try:
+            return [n for n in FIELDS if not exists(n)]
+        except (urllib.error.URLError, OSError) as e:
+            print(f"[spatial] solr not ready ({e}); retry {attempt + 1}/30", file=sys.stderr)
+            time.sleep(5)
+    sys.exit("[spatial] solr never became ready")
+
+
+missing = find_missing()
 if not missing:
     print("[spatial] solr fields already present")
     sys.exit(0)
