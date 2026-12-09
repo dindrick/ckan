@@ -1,10 +1,10 @@
 FROM ckan/ckan-base:2.11
-ENV CKAN__PLUGINS="image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view pages spatial_metadata spatial_query multiuploader showcase envvars"
+ENV CKAN__PLUGINS="image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view pages spatial_metadata spatial_query multiuploader showcase activity edgi_theme envvars"
 ENV CKAN___CKANEXT__SPATIAL__COMMON_MAP__TYPE="USGS.USImagery"
 ENV CKAN___CKANEXT__SPATIAL__SEARCH_BACKEND="solr-bbox"
 # Bake plugins into the ini: config-tool loads the app and would hit the default datastore plugin first.
 USER root
-RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view pages spatial_metadata spatial_query multiuploader showcase envvars/" /srv/app/ckan.ini
+RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view pages spatial_metadata spatial_query multiuploader showcase activity edgi_theme envvars/" /srv/app/ckan.ini
 RUN sed -i "s/^ckan.views.default_views = .*/ckan.views.default_views = datatables_view image_view pdf_view geojson_view geo_view shp_view wmts_view/" /srv/app/ckan.ini
 RUN pip install --no-cache-dir ckanext-xloader==2.8.0 \
  && ln -s /usr/local/lib/python3.10/site-packages/ckanext/xloader /srv/app/src/ckan/ckanext/xloader
@@ -29,6 +29,9 @@ RUN pip install --no-cache-dir --no-deps https://github.com/ckan/ckanext-showcas
 # Upstream's MANIFEST.in leaves out config_declaration.yaml and assets/ (webassets.yml, CSS, JS); fetch them from the pinned commit.
 RUN mkdir -p /usr/local/lib/python3.10/site-packages/ckanext/showcase/assets/build /usr/local/lib/python3.10/site-packages/ckanext/showcase/assets/js \
  && python -c "import urllib.request as u; B='https://raw.githubusercontent.com/ckan/ckanext-showcase/acc266564a2e905c4b37c50306a657aac972c9e4/ckanext/showcase/'; D='/usr/local/lib/python3.10/site-packages/ckanext/showcase/'; [u.urlretrieve(B+f, D+f) for f in ('config_declaration.yaml', 'assets/webassets.yml', 'assets/ckanext_showcase.css', 'assets/ckeditor-content-style.css', 'assets/build/ckeditor.js', 'assets/js/showcase-ckeditor.js')]"
+# Pinned theme commit; to update the theme, change this SHA in a PR.
+RUN pip install --no-cache-dir --no-deps https://github.com/dindrick/ckanext-edgi-theme/archive/cd0ea0659309a706f622a1704b15ea2cd0ef931b.tar.gz \
+ && ln -s /usr/local/lib/python3.10/site-packages/ckanext/edgi_theme /srv/app/src/ckan/ckanext/edgi_theme
 COPY --chown=ckan:ckan-sys datastore_setup.py /srv/app/datastore_setup.py
 COPY --chown=ckan:ckan-sys solr_spatial_setup.py /srv/app/solr_spatial_setup.py
 COPY --chown=ckan:ckan-sys --chmod=755 start_inner.sh /srv/app/start_inner.sh
