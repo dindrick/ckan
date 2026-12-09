@@ -30,7 +30,7 @@ RUN pip install --no-cache-dir --no-deps https://github.com/ckan/ckanext-showcas
 RUN mkdir -p /usr/local/lib/python3.10/site-packages/ckanext/showcase/assets/build /usr/local/lib/python3.10/site-packages/ckanext/showcase/assets/js \
  && python -c "import urllib.request as u; B='https://raw.githubusercontent.com/ckan/ckanext-showcase/acc266564a2e905c4b37c50306a657aac972c9e4/ckanext/showcase/'; D='/usr/local/lib/python3.10/site-packages/ckanext/showcase/'; [u.urlretrieve(B+f, D+f) for f in ('config_declaration.yaml', 'assets/webassets.yml', 'assets/ckanext_showcase.css', 'assets/ckeditor-content-style.css', 'assets/build/ckeditor.js', 'assets/js/showcase-ckeditor.js')]"
 # Pinned theme commit; to update the theme, change this SHA in a PR.
-RUN pip install --no-cache-dir --no-deps https://github.com/dindrick/ckanext-edgi-theme/archive/cd889ec1b94d0fe6e2d3f1f936c5c55c897b10b0.tar.gz \
+RUN pip install --no-cache-dir --no-deps https://github.com/dindrick/ckanext-edgi-theme/archive/f7869ed59f68d564818d0c8bda0240ae1b746189.tar.gz \
  && ln -s /usr/local/lib/python3.10/site-packages/ckanext/edgi_theme /srv/app/src/ckan/ckanext/edgi_theme
 # ckanext-pages replaces h.build_nav_main and appends every page on each call; showcase's header.html calls it a
 # second time for its own link, so pages were listed twice. Build the Showcases link without that helper.
