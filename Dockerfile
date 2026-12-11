@@ -1,10 +1,10 @@
 FROM ckan/ckan-base:2.11
-ENV CKAN__PLUGINS="image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view pages spatial_metadata spatial_query multiuploader showcase activity edgi_theme envvars"
+ENV CKAN__PLUGINS="image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view pages spatial_metadata spatial_query multiuploader showcase resource_indexer plain_resource_indexer pdf_resource_indexer activity edgi_theme envvars"
 ENV CKAN___CKANEXT__SPATIAL__COMMON_MAP__TYPE="USGS.USImagery"
 ENV CKAN___CKANEXT__SPATIAL__SEARCH_BACKEND="solr-bbox"
 # Bake plugins into the ini: config-tool loads the app and would hit the default datastore plugin first.
 USER root
-RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view pages spatial_metadata spatial_query multiuploader showcase activity edgi_theme envvars/" /srv/app/ckan.ini
+RUN sed -i "s/^ckan.plugins = .*/ckan.plugins = image_view text_view excelforms tabledesigner datatables_view datastore xloader pdf_view geo_view geojson_view shp_view wmts_view pages spatial_metadata spatial_query multiuploader showcase resource_indexer plain_resource_indexer pdf_resource_indexer activity edgi_theme envvars/" /srv/app/ckan.ini
 RUN sed -i "s/^ckan.views.default_views = .*/ckan.views.default_views = datatables_view image_view pdf_view geojson_view geo_view shp_view wmts_view/" /srv/app/ckan.ini
 RUN pip install --no-cache-dir ckanext-xloader==2.8.0 \
  && ln -s /usr/local/lib/python3.10/site-packages/ckanext/xloader /srv/app/src/ckan/ckanext/xloader
@@ -38,6 +38,19 @@ RUN F=/usr/local/lib/python3.10/site-packages/ckanext/showcase/templates/header.
  && grep -q "h.build_nav_main((showcase_route, _('Showcases')))" $F \
  && sed -i "s/h.build_nav_main((showcase_route, _('Showcases')))/h.build_nav_icon(showcase_route, _('Showcases'))/" $F \
  && grep -q "h.build_nav_icon(showcase_route" $F
+# Index the text of PDF and .txt resources into dataset search. pdftotext builds against Poppler's C++ library.
+# Only txt is indexed as plain text (the extension's default would also index every CSV/JSON/HTML resource).
+ENV CKAN___CKANEXT__RESOURCE_INDEXER__MAX_SIZE="20"
+ENV CKAN___CKANEXT__RESOURCE_INDEXER__MAX_TEXT_PER_DATASET="1000000"
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential pkg-config libpoppler-cpp-dev \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir pdftotext \
+ && pip install --no-cache-dir --no-deps https://github.com/DataShades/ckanext-resource_indexer/archive/ea10e580101e6f2f23bab16f74c97e7b6e438fe2.tar.gz \
+ && pip install --no-cache-dir ckantoolkit six \
+ && ln -s /usr/local/lib/python3.10/site-packages/ckanext/resource_indexer /srv/app/src/ckan/ckanext/resource_indexer
+# indexable_formats has no default, so nothing is indexed until it is set.
+ENV CKAN___CKANEXT__RESOURCE_INDEXER__INDEXABLE_FORMATS="txt pdf"
+ENV CKAN___CKANEXT__RESOURCE_INDEXER__PLAIN__INDEXABLE_FORMATS="txt"
 COPY --chown=ckan:ckan-sys datastore_setup.py /srv/app/datastore_setup.py
 COPY --chown=ckan:ckan-sys solr_spatial_setup.py /srv/app/solr_spatial_setup.py
 COPY --chown=ckan:ckan-sys --chmod=755 start_inner.sh /srv/app/start_inner.sh
